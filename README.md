@@ -1,4 +1,4 @@
-# CampusFind — University Lost and Found Portal
+# FindIt — University Lost and Found Portal
 
 **Project Report**
 Bachelor of Technology — Computer Science & Engineering
@@ -8,13 +8,13 @@ GLA University, Mathura
 
 ## Topic
 
-**CampusFind** — A MERN Stack Web Application for University Lost and Found Management
+**FindIt** — A MERN Stack Web Application for University Lost and Found Management
 
 ---
 
 ## Certificate
 
-This is to certify that the project report entitled **"CampusFind — University Lost and Found Portal"** submitted in partial fulfillment of the requirements for the award of the degree of Bachelor of Technology in Computer Science & Engineering at GLA University, Mathura, is a bonafide record of work carried out by the student under our supervision.
+This is to certify that the project report entitled **"FindIt — University Lost and Found Portal"** submitted in partial fulfillment of the requirements for the award of the degree of Bachelor of Technology in Computer Science & Engineering at GLA University, Mathura, is a bonafide record of work carried out by the student under our supervision.
 
 The project has not been submitted elsewhere for the award of any degree or diploma.
 
@@ -132,7 +132,7 @@ Finally, I thank my family and friends for their unwavering encouragement and mo
 
 Every year, hundreds of students and faculty members on university campuses lose personal belongings such as ID cards, mobile phones, laptops, wallets, keys, and books. The conventional approach of posting notices on bulletin boards or making announcements is inefficient, slow, and often ineffective. Items go unclaimed, and finders have no reliable way to connect with owners.
 
-**CampusFind** is a full-stack web application built specifically for university campuses to digitize and streamline the lost and found process. It provides a centralized, searchable platform where:
+**FindIt** is a full-stack web application built specifically for university campuses to digitize and streamline the lost and found process. It provides a centralized, searchable platform where:
 
 - Students and faculty can **report lost items** with descriptions, images, location, and date.
 - Finders can **report found items** and upload photos.
@@ -143,7 +143,7 @@ The motivation behind this project is to reduce the time and effort required to 
 
 ### 1.2 Objectives
 
-The primary objectives of CampusFind are:
+The primary objectives of FindIt are:
 
 1. To provide a secure, university-email-restricted platform for reporting and finding lost items.
 2. To enable real-time search and filtering of lost and found reports by category, location, department, and date.
@@ -254,7 +254,7 @@ The technical infrastructure required is minimal — a standard laptop for devel
 
 #### 2.5.2 Operational Feasibility
 
-CampusFind is designed with simplicity and ease of use in mind:
+FindIt is designed with simplicity and ease of use in mind:
 
 - **Students and faculty** only need a university email address to register. The interface is intuitive with clear forms, search bars, and filter options.
 - **Finders** can report a found item in under two minutes by filling a form and optionally uploading a photo.
@@ -302,7 +302,7 @@ After requirement gathering and feasibility analysis, the following key design d
 
 ## Chapter 3 — Software Design
 
-The software design of CampusFind follows a three-tier architecture:
+The software design of FindIt follows a three-tier architecture:
 
 1. **Presentation Tier** — React frontend served by Vite dev server (or static hosting in production)
 2. **Application Tier** — Node.js + Express REST API
@@ -331,7 +331,7 @@ A Data Flow Diagram (DFD) represents how data moves through the system between e
                         ┌─────────────────────────┐
                         │                         │
   Guest ──────────────► │                         │
-                        │      CampusFind         │ ◄──── Admin
+                        │      FindIt         │ ◄──── Admin
   Student/Faculty ─────►│       System            │
                         │                         │
                         └─────────────────────────┘
@@ -649,7 +649,7 @@ frontend/
 
 ### 5.1 Testing
 
-Software testing is the process of evaluating a software application to find defects and verify that it meets the specified requirements. CampusFind was tested at multiple levels including unit testing of API endpoints, integration testing of the frontend-backend communication, and user acceptance testing.
+Software testing is the process of evaluating a software application to find defects and verify that it meets the specified requirements. FindIt was tested at multiple levels including unit testing of API endpoints, integration testing of the frontend-backend communication, and user acceptance testing.
 
 ### 5.2 Objectives of Software Testing
 
@@ -725,7 +725,7 @@ Black box testing validates the system against its requirements without knowledg
 
 ## Chapter 6 — Geotagged Images
 
-Geotagged images refer to photographs or screenshots that are associated with specific geographic locations on the university campus. In CampusFind, users are encouraged to mention the specific building, department, or campus area where an item was lost or found.
+Geotagged images refer to photographs or screenshots that are associated with specific geographic locations on the university campus. In FindIt, users are encouraged to mention the specific building, department, or campus area where an item was lost or found.
 
 The following campus locations at GLA University, Mathura are commonly referenced in item reports:
 
@@ -747,7 +747,7 @@ The following campus locations at GLA University, Mathura are commonly reference
 
 ## Conclusion
 
-CampusFind successfully addresses the problem of lost and found item management on university campuses by providing a centralized, secure, and user-friendly web platform.
+FindIt successfully addresses the problem of lost and found item management on university campuses by providing a centralized, secure, and user-friendly web platform.
 
 The key achievements of this project are:
 
