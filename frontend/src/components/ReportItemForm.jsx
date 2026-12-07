@@ -30,10 +30,18 @@ function ReportItemForm({ itemType }) {       // "Lost" or "Found"
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
       toast.error("Image must be smaller than 5MB");
+      e.target.value = "";
       return;
     }
+    if (preview) URL.revokeObjectURL(preview);
     setImage(file);
-    setPreview(URL.createObjectURL(file)); // shows a preview on screen
+    setPreview(URL.createObjectURL(file));
+  };
+
+  const removeImage = () => {
+    if (preview) URL.revokeObjectURL(preview);
+    setImage(null);
+    setPreview("");
   };
 
   const handleSubmit = async (e) => {
@@ -94,7 +102,12 @@ function ReportItemForm({ itemType }) {       // "Lost" or "Found"
 
         <div className="form-group full"><label>Item Image (optional)</label>
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImage} />
-          {preview && <img className="image-preview" src={preview} alt="Preview" />}
+          {preview && (
+            <div className="image-preview-wrap">
+              <img className="image-preview" src={preview} alt="Preview" />
+              <button type="button" className="btn btn-danger btn-small" onClick={removeImage}>Remove Image</button>
+            </div>
+          )}
         </div>
       </div>
 

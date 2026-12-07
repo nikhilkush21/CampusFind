@@ -17,6 +17,7 @@ function ItemDetails() {
   const [claimForm, setClaimForm] = useState({ ownershipDescription: "", additionalInfo: "" });
   const [proofImage, setProofImage] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [alreadyClaimed, setAlreadyClaimed] = useState(false);
 
   useEffect(() => {
     api
@@ -24,6 +25,18 @@ function ItemDetails() {
       .then((res) => setItem(res.data.item))
       .catch(() => setNotFound(true));
   }, [id]);
+
+  useEffect(() => {
+    if (!user || !item || item.itemType !== "Found") return;
+    api.get("/claims/submitted")
+      .then((res) => {
+        const found = res.data.claims.some(
+          (c) => c.itemId?._id === item._id && c.status === "Pending"
+        );
+        setAlreadyClaimed(found);
+      })
+      .catch(() => {});
+  }, [user, item]);
 
   if (notFound) {
     return (
@@ -54,6 +67,7 @@ function ItemDetails() {
       await api.post("/claims", data);
       toast.success("Claim submitted. The finder and admin will review it.");
       setShowClaim(false);
+      setAlreadyClaimed(true);
       setClaimForm({ ownershipDescription: "", additionalInfo: "" });
     } catch (err) {
       toast.error(err.response?.data?.message || "Could not submit claim");
@@ -66,7 +80,10 @@ function ItemDetails() {
     <div className="container">
       <div className="details-layout">
         <div className="card details-image">
-          {item.image ? <img src={item.image} alt={item.itemName} /> : <span>No image</span>}
+          {item.image
+            ? <img src={item.image} alt={item.itemName} onError={(e) => { e.target.style.display = "none"; e.target.nextSibling.style.display = "flex"; }} />
+            : null}
+          <span style={{ display: item.image ? "none" : "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%" }}>No image</span>
         </div>
 
         <div className="card details-info">
@@ -100,13 +117,18 @@ function ItemDetails() {
               {user && isOwnReport && (
                 <p className="muted">This is your own report. You cannot claim it.</p>
               )}
-              {user && !isOwnReport && !showClaim && (
+              {user && !isOwnReport && alreadyClaimed && (
+                <p className="returned-note" style={{ color: "var(--warning)", background: "var(--warning-soft)", borderColor: "#fde68a" }}>
+                  ✓ You have already submitted a claim on this item. It is under review.
+                </p>
+              )}
+              {user && !isOwnReport && !alreadyClaimed && !showClaim && (
                 <button className="btn btn-accent" onClick={() => setShowClaim(true)}>
                   Claim This Item
                 </button>
               )}
 
-              {user && !isOwnReport && showClaim && (
+              {user && !isOwnReport && !alreadyClaimed && showClaim && (
                 <form className="claim-form" onSubmit={submitClaim}>
                   <h3>Ownership Claim</h3>
                   <div className="form-group">

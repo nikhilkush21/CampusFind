@@ -23,7 +23,7 @@ function Navbar() {
     <header className="navbar">
       <div className="navbar-inner container">
         <Link to="/" className="logo" onClick={closeMenu}>
-          <Search size={22} /> CampusFind
+          <Search size={22} /> Find<span>It</span>
         </Link>
 
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">

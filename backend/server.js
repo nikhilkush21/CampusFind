@@ -1,4 +1,4 @@
-// server.js - entry point of the CampusFind backend
+// server.js - entry point of the FindIt backend
 require("dotenv").config();              // load values from .env first
 const express = require("express");
 const cors = require("cors");
@@ -23,7 +23,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/notifications", notificationRoutes);
 
 app.get("/", (req, res) => {
-  res.json({ message: "CampusFind API is running" });
+  res.json({ message: "FindIt API is running" });
 });
 
 // Unknown URL

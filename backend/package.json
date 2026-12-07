@@ -1,7 +1,7 @@
 {
-  "name": "campusfind-backend",
+  "name": "findit-backend",
   "version": "1.0.0",
-  "description": "CampusFind - University Lost and Found API",
+  "description": "FindIt - University Lost and Found API",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {

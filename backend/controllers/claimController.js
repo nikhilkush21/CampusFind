@@ -41,7 +41,7 @@ const createClaim = async (req, res) => {
     // 3. Optional proof image
     let proofUrl = "";
     if (req.file) {
-      proofUrl = await uploadToCloudinary(req.file.buffer, "campusfind/proofs");
+      proofUrl = await uploadToCloudinary(req.file.buffer, "findit/proofs");
     }
 
     // 4. Save the claim. The finder is the person who reported the found item
@@ -74,6 +74,7 @@ const getSubmittedClaims = async (req, res) => {
   try {
     const claims = await Claim.find({ claimedBy: req.user._id })
       .populate("itemId", "itemName reportId status image")
+      .populate("finderId", "name email phone")
       .sort({ createdAt: -1 });
     res.json({ claims });
   } catch (error) {
@@ -86,7 +87,7 @@ const getReceivedClaims = async (req, res) => {
   try {
     const claims = await Claim.find({ finderId: req.user._id })
       .populate("itemId", "itemName reportId status")
-      .populate("claimedBy", "name department")
+      .populate("claimedBy", "name email universityId department course semester phone")
       .sort({ createdAt: -1 });
     res.json({ claims });
   } catch (error) {
@@ -128,25 +129,37 @@ const decideClaim = async (req, res) => {
     await claim.save();
 
     if (decision === "Approved") {
-      // Ownership verified: the item is now returned
-      item.status = "Returned";
-      await item.save();
+      // Delete the found item
+      await Item.deleteOne({ _id: item._id });
 
-      // Other pending claims on this item are closed
+      // Delete the claimant's matching lost item (same category) if it exists
+      await Item.deleteOne(
+        { reportedBy: claim.claimedBy, itemType: "Lost", category: item.category, status: "Active" }
+      );
+
+      // Close all other pending claims on this found item
+      const otherClaims = await Claim.find({ itemId: item._id, status: "Pending", _id: { $ne: claim._id } });
       await Claim.updateMany(
         { itemId: item._id, status: "Pending", _id: { $ne: claim._id } },
         { status: "Rejected" }
       );
+      for (const other of otherClaims) {
+        await notify(
+          other.claimedBy,
+          `The item "${item.itemName}" (${item.reportId}) has been returned to its verified owner. Your claim has been closed.`,
+          "rejected"
+        );
+      }
 
       await notify(
         claim.claimedBy,
-        `Your claim on "${item.itemName}" (${item.reportId}) was approved. The item is marked as returned.`,
+        `Your claim on "${item.itemName}" (${item.reportId}) was approved. The item is marked as returned. Contact the finder to arrange pickup.`,
         "approved"
       );
     } else {
       await notify(
         claim.claimedBy,
-        `Your claim on "${item.itemName}" (${item.reportId}) was rejected.`,
+        `Your claim on "${item.itemName}" (${item.reportId}) was rejected by the finder.`,
         "rejected"
       );
     }

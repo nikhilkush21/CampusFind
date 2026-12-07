@@ -29,8 +29,9 @@ function Home() {
       {/* Hero section */}
       <section className="hero">
         <div className="container hero-inner">
-          <h1>Lost Something on Campus? Let's Find It!</h1>
-          <p>CampusFind connects students and faculty to reunite lost belongings with their rightful owners.</p>
+          <div className="hero-badge">🎓 University Lost & Found</div>
+          <h1>Lost Something on Campus? <span>Let's Find It!</span></h1>
+          <p>FindIt connects students and faculty to reunite lost belongings with their rightful owners — fast and easy.</p>
           <div className="hero-buttons">
             <Link to="/report/lost" className="btn btn-accent">Report Lost Item</Link>
             <Link to="/report/found" className="btn btn-light">Report Found Item</Link>
@@ -73,7 +74,10 @@ function Home() {
       {/* How it works */}
       <section className="section how-section">
         <div className="container">
-          <h2 className="center">How It Works</h2>
+          <div className="center">
+            <h2>How It Works</h2>
+            <p className="subtitle">Four simple steps to reunite you with your belongings</p>
+          </div>
           <div className="steps-grid">
             {steps.map((step, index) => (
               <div key={step.title} className="card step">

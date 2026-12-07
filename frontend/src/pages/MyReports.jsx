@@ -6,6 +6,7 @@ import api from "../services/api.js";
 
 const TABS = [
   { key: "reports", label: "My Reports" },
+  { key: "returned", label: "Returned Items" },
   { key: "submitted", label: "My Submitted Claims" },
   { key: "received", label: "Claims Received" },
   { key: "notifications", label: "Notifications" },
@@ -19,6 +20,8 @@ function MyReports() {
   const [notifications, setNotifications] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({});
+  const [editImage, setEditImage] = useState(null);
+  const [editPreview, setEditPreview] = useState("");
 
   // Load all four lists
   const loadAll = () => {
@@ -33,13 +36,32 @@ function MyReports() {
   // Save edits made to a report
   const saveEdit = async (id) => {
     try {
-      await api.put(`/items/${id}`, editForm);   // JSON body (no new image)
+      if (editImage) {
+        const data = new FormData();
+        Object.entries(editForm).forEach(([k, v]) => data.append(k, v));
+        data.append("image", editImage);
+        await api.put(`/items/${id}`, data);
+      } else {
+        await api.put(`/items/${id}`, editForm);
+      }
       toast.success("Report updated");
       setEditingId(null);
+      setEditImage(null);
+      if (editPreview) URL.revokeObjectURL(editPreview);
+      setEditPreview("");
       loadAll();
     } catch (err) {
       toast.error(err.response?.data?.message || "Could not update report");
     }
+  };
+
+  const handleEditImage = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { toast.error("Image must be under 5MB"); return; }
+    if (editPreview) URL.revokeObjectURL(editPreview);
+    setEditImage(file);
+    setEditPreview(URL.createObjectURL(file));
   };
 
   const deleteReport = async (id) => {
@@ -98,8 +120,8 @@ function MyReports() {
       {/* MY REPORTS */}
       {tab === "reports" && (
         <div className="list">
-          {items.length === 0 && <p className="card empty">You have not reported any items yet. <Link to="/report/lost">Report a lost item</Link></p>}
-          {items.map((item) => (
+          {items.filter(i => i.status !== "Returned").length === 0 && <p className="card empty">You have not reported any items yet. <Link to="/report/lost">Report a lost item</Link></p>}
+          {items.filter(i => i.status !== "Returned").map((item) => (
             <div key={item._id} className="card row-card">
               <div className="row-main">
                 <span className={`badge ${item.itemType === "Lost" ? "badge-lost" : "badge-found"}`}>{item.itemType}</span>
@@ -123,6 +145,12 @@ function MyReports() {
                     onChange={(e) => setEditForm({ ...editForm, privateDetails: e.target.value })} />
                   <input placeholder="Contact info" value={editForm.contactInfo ?? item.contactInfo}
                     onChange={(e) => setEditForm({ ...editForm, contactInfo: e.target.value })} />
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label style={{ fontSize: "0.8rem", fontWeight: 600 }}>Replace Image (optional)</label>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleEditImage} />
+                    {editPreview && <img src={editPreview} alt="New preview" className="image-preview" />}
+                    {!editPreview && item.image && <img src={item.image} alt="Current" className="image-preview" style={{ opacity: 0.6 }} />}
+                  </div>
                   <div className="btn-row">
                     <button className="btn btn-primary btn-small" onClick={() => saveEdit(item._id)}>Save</button>
                     <button className="btn btn-outline btn-small" onClick={() => setEditingId(null)}>Cancel</button>
@@ -131,12 +159,36 @@ function MyReports() {
               ) : (
                 <div className="btn-col">
                   <Link to={`/items/${item._id}`} className="btn btn-outline btn-small">View</Link>
-                  <button className="btn btn-outline btn-small" onClick={() => { setEditingId(item._id); setEditForm({}); }}>Edit</button>
+                  <button className="btn btn-outline btn-small" onClick={() => { setEditingId(item._id); setEditForm({}); setEditImage(null); setEditPreview(""); }}>Edit</button>
                   {item.status !== "Returned" && (
                     <button className="btn btn-danger btn-small" onClick={() => deleteReport(item._id)}>Delete</button>
                   )}
                 </div>
               )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* RETURNED ITEMS */}
+      {tab === "returned" && (
+        <div className="list">
+          {items.filter(i => i.status === "Returned").length === 0 && (
+            <p className="card empty">No items have been returned yet.</p>
+          )}
+          {items.filter(i => i.status === "Returned").map((item) => (
+            <div key={item._id} className="card row-card">
+              <div className="row-main">
+                <span className={`badge ${item.itemType === "Lost" ? "badge-lost" : "badge-found"}`}>{item.itemType}</span>
+                <span className="badge" style={{ background: "var(--success)", marginLeft: "0.4rem" }}>Returned</span>
+                <h3>{item.itemName}</h3>
+                <p className="muted">Report ID: <strong>{item.reportId}</strong></p>
+                <p className="muted">{item.location} · {new Date(item.date).toLocaleDateString()}</p>
+                <p className="muted">Category: {item.category}</p>
+              </div>
+              <div className="btn-col">
+                <p className="returned-note" style={{ fontSize: "0.8rem", padding: "0.5rem 0.8rem" }}>✓ Successfully returned</p>
+              </div>
             </div>
           ))}
         </div>
@@ -153,7 +205,17 @@ function MyReports() {
                 <p className="muted">Report ID: {c.itemId?.reportId}</p>
                 <p>{c.ownershipDescription}</p>
               </div>
-              <span className={`status status-${c.status.toLowerCase()}`}>{c.status}</span>
+              <div className="btn-col">
+                <span className={`status status-${c.status.toLowerCase()}`}>{c.status}</span>
+                {c.status === "Approved" && c.finderId && (
+                  <div className="contact-box">
+                    <p><strong>Contact the finder:</strong></p>
+                    <p>{c.finderId.name}</p>
+                    <p>Email: <a href={`mailto:${c.finderId.email}`}>{c.finderId.email}</a></p>
+                    {c.finderId.phone && <p>Phone: <a href={`tel:${c.finderId.phone}`}>{c.finderId.phone}</a></p>}
+                  </div>
+                )}
+              </div>
             </div>
           ))}
         </div>
@@ -167,7 +229,11 @@ function MyReports() {
             <div key={c._id} className="card row-card">
               <div className="row-main">
                 <h3>{c.itemId?.itemName || "Item removed"}</h3>
-                <p className="muted">Claimed by {c.claimedBy?.name} ({c.claimedBy?.department || "No department"})</p>
+                <p className="muted"><strong>Claimed by:</strong> {c.claimedBy?.name}</p>
+                <p className="muted">University ID: {c.claimedBy?.universityId} · {c.claimedBy?.role}</p>
+                <p className="muted">Email: {c.claimedBy?.email}</p>
+                {c.claimedBy?.phone && <p className="muted">Phone: {c.claimedBy?.phone}</p>}
+                <p className="muted">Dept: {c.claimedBy?.department || "—"} · Course: {c.claimedBy?.course || "—"} · Sem: {c.claimedBy?.semester || "—"}</p>
                 <p><strong>Ownership reason:</strong> {c.ownershipDescription}</p>
                 {c.additionalInfo && <p><strong>Unique feature:</strong> {c.additionalInfo}</p>}
                 {c.proofImage && <a href={c.proofImage} target="_blank" rel="noreferrer">View proof image</a>}

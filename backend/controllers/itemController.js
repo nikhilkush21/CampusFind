@@ -35,7 +35,7 @@ const createItem = async (req, res) => {
     // 2. Upload the image (optional)
     let imageUrl = "";
     if (req.file) {
-      imageUrl = await uploadToCloudinary(req.file.buffer, "campusfind/items");
+      imageUrl = await uploadToCloudinary(req.file.buffer, "findit/items");
     }
 
     // 3. Save the report
@@ -206,7 +206,7 @@ const updateItem = async (req, res) => {
     });
 
     if (req.file) {
-      item.image = await uploadToCloudinary(req.file.buffer, "campusfind/items");
+      item.image = await uploadToCloudinary(req.file.buffer, "findit/items");
     }
 
     await item.save();
